@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🐯 Los Tigres — Indonesia & Singapur 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root {
+    --gold: #f0a500;
+    --gold-light: #ffc94d;
+    --teal: #00b4d8;
+    --dark: #0d1117;
+    --dark2: #161b22;
+    --dark3: #21262d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d1117 0%, #1a0a2e 50%, #0a1f2e 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 40px 20px;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1600&q=80') center/cover no-repeat;
+    opacity: 0.18;
+  }
+  .hero-badge {
+    background: rgba(240,165,0,0.15);
+    border: 1px solid rgba(240,165,0,0.4);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 8vw, 100px);
+    font-weight: 900;
+    line-height: 1;
+    position: relative;
+    background: linear-gradient(135deg, #ffffff 30%, var(--gold) 70%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .hero h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 4vw, 40px);
+    font-weight: 700;
+    color: var(--gold-light);
+    position: relative;
+    margin-bottom: 24px;
+  }
+  .hero-dates {
+    position: relative;
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 48px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-dates span { color: var(--text); font-weight: 500; }
+  .hero-stats {
+    position: relative;
+    display: flex; gap: 32px; flex-wrap: wrap; justify-content: center;
+  }
+  .stat {
+    text-align: center;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    backdrop-filter: blur(10px);
+  }
+  .stat-num { font-size: 32px; font-weight: 700; color: var(--gold); display: block; }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .scroll-hint {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-hint::after {
+    content: '↓'; font-size: 20px; color: var(--gold);
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 999;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 0 24px;
+    overflow-x: auto;
+  }
+  .nav-inner {
+    display: flex; align-items: center; gap: 4px;
+    max-width: 1200px; margin: 0 auto;
+    min-width: max-content;
+  }
+  .nav-logo { font-weight: 700; color: var(--gold); padding: 16px 16px 16px 0; margin-right: 12px; font-size: 18px; white-space: nowrap; }
+  nav a {
+    color: var(--muted); text-decoration: none; padding: 16px 14px;
+    font-size: 13px; font-weight: 500; white-space: nowrap;
+    transition: color 0.2s; border-bottom: 2px solid transparent;
+  }
+  nav a:hover { color: var(--text); }
+  nav a.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── SECTIONS ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 80px 0; }
+  section:nth-child(even) { background: var(--dark2); }
+
+  /* ── TIMELINE ── */
+  .timeline-section { background: var(--dark2); }
+  .section-label {
+    text-align: center; margin-bottom: 48px;
+  }
+  .section-label h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .section-label p { color: var(--muted); }
+  .timeline {
+    display: flex; overflow-x: auto; gap: 0;
+    padding-bottom: 20px;
+    position: relative;
+  }
+  .timeline::before {
+    content: ''; position: absolute;
+    top: 40px; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--teal));
+  }
+  .tl-item {
+    flex: 0 0 auto;
+    width: 180px;
+    text-align: center;
+    position: relative;
+    padding-top: 70px;
+  }
+  .tl-dot {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
+    background: var(--dark2);
+    position: absolute;
+    top: 29px; left: 50%; transform: translateX(-50%);
+    z-index: 1;
+  }
+  .tl-dot.pending { border-color: var(--muted); }
+  .tl-emoji { font-size: 28px; margin-bottom: 4px; }
+  .tl-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .tl-date { font-size: 11px; color: var(--muted); }
+  .tl-nights {
+    display: inline-block; margin-top: 4px;
+    background: rgba(240,165,0,0.12);
+    color: var(--gold); font-size: 10px;
+    padding: 2px 8px; border-radius: 20px;
+  }
+  .tl-nights.pending-badge { background: rgba(139,148,158,0.15); color: var(--muted); }
+
+  /* ── DESTINATION CARD ── */
+  .dest { padding: 80px 0; }
+  .dest-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 24px;
+    flex-wrap: wrap; margin-bottom: 40px;
+  }
+  .dest-header-left { flex: 1; min-width: 260px; }
+  .dest-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(240,165,0,0.12);
+    border: 1px solid rgba(240,165,0,0.3);
+    color: var(--gold); font-size: 12px; font-weight: 600;
+    padding: 5px 14px; border-radius: 30px;
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .dest-tag.teal { background: rgba(0,180,216,0.12); border-color: rgba(0,180,216,0.3); color: var(--teal); }
+  .dest-tag.green { background: rgba(60,200,100,0.12); border-color: rgba(60,200,100,0.3); color: #3dd68c; }
+  .dest-tag.pending-tag { background: rgba(139,148,158,0.12); border-color: rgba(139,148,158,0.3); color: var(--muted); }
+  .dest-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 900; line-height: 1.05;
+    margin-bottom: 8px;
+  }
+  .dest-subtitle { color: var(--muted); font-size: 15px; margin-bottom: 16px; }
+  .dest-meta {
+    display: flex; gap: 20px; flex-wrap: wrap;
+  }
+  .meta-chip {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--dark3); border-radius: 8px;
+    padding: 8px 14px; font-size: 13px;
+  }
+  .meta-chip .icon { font-size: 16px; }
+  .meta-chip .val { font-weight: 600; color: var(--text); }
+  .meta-chip .lbl { color: var(--muted); font-size: 11px; }
+  .dest-hotel-badge {
+    background: linear-gradient(135deg, rgba(240,165,0,0.15), rgba(240,165,0,0.05));
+    border: 1px solid rgba(240,165,0,0.25);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    min-width: 260px;
+  }
+  .hotel-badge-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; }
+  .hotel-badge-name { font-size: 18px; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+  .hotel-badge-detail { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .hotel-badge-price {
+    font-size: 22px; font-weight: 700; color: #3dd68c;
+    display: flex; align-items: baseline; gap: 6px;
+  }
+  .hotel-badge-price small { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .hotel-badge-cancel { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .hotel-badge-link {
+    display: inline-block; margin-top: 12px;
+    background: rgba(240,165,0,0.15);
+    color: var(--gold); text-decoration: none;
+    font-size: 12px; font-weight: 600;
+    padding: 6px 14px; border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .hotel-badge-link:hover { background: rgba(240,165,0,0.3); }
+  .hotel-pending {
+    background: rgba(139,148,158,0.08);
+    border: 1px dashed rgba(139,148,158,0.3);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    min-width: 220px;
+    text-align: center;
+  }
+  .hotel-pending-icon { font-size: 32px; margin-bottom: 8px; }
+  .hotel-pending-text { font-size: 14px; color: var(--muted); }
+
+  /* ── PHOTO GRID ── */
+  .photos-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 220px 220px;
+    gap: 8px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+  .photos-grid .ph { position: relative; overflow: hidden; }
+  .photos-grid .ph:first-child { grid-row: 1 / 3; }
+  .photos-grid .ph img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .photos-grid .ph:hover img { transform: scale(1.06); }
+  .photos-grid .ph .ph-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+    color: #fff; font-size: 12px; font-weight: 500;
+    padding: 24px 12px 10px; opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .photos-grid .ph:hover .ph-label { opacity: 1; }
+  .ph-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+  }
+
+  /* ── CONTENT GRID ── */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 700px) {
+    .content-grid { grid-template-columns: 1fr; }
+    .photos-grid {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 180px 180px 180px;
+    }
+    .photos-grid .ph:first-child { grid-row: auto; grid-column: 1 / 3; }
+    .dest-header { flex-direction: column; }
+  }
+
+  .card {
+    background: var(--dark3);
+    border-radius: var(--radius);
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--gold); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .icon { font-size: 18px; }
+  .activity-list { list-style: none; }
+  .activity-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 14px; display: flex; gap: 10px;
+    align-items: flex-start;
+  }
+  .activity-list li:last-child { border-bottom: none; padding-bottom: 0; }
+  .activity-list li .bullet { color: var(--gold); font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+  .activity-list li strong { color: var(--text); }
+  .activity-list li span { color: var(--muted); font-size: 13px; }
+
+  /* nightlife card */
+  .nightlife-card {
+    background: linear-gradient(135deg, rgba(26,10,46,0.8), rgba(10,31,46,0.8));
+    border: 1px solid rgba(138,43,226,0.25);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 24px;
+  }
+  .nightlife-card .card-title { color: #c084fc; }
+  .nightlife-venue {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .nightlife-venue:last-child { border-bottom: none; padding-bottom: 0; }
+  .venue-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(192,132,252,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .venue-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .venue-desc { font-size: 12px; color: var(--muted); }
+
+  /* restaurant highlight */
+  .restaurant-highlight {
+    background: linear-gradient(135deg, rgba(10,31,46,0.9), rgba(0,60,40,0.4));
+    border: 1px solid rgba(61,214,140,0.25);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-top: 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .restaurant-highlight .icon { font-size: 36px; flex-shrink: 0; }
+  .restaurant-highlight .title { font-size: 15px; font-weight: 700; color: #3dd68c; margin-bottom: 4px; }
+  .restaurant-highlight .desc { font-size: 13px; color: var(--muted); }
+  .restaurant-highlight a {
+    display: inline-block; margin-top: 8px;
+    background: rgba(61,214,140,0.15); color: #3dd68c;
+    text-decoration: none; font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .restaurant-highlight a:hover { background: rgba(61,214,140,0.3); }
+
+  /* ── MAP ── */
+  .map-section { padding: 80px 0; background: var(--dark); }
+  #map {
+    height: 480px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark2);
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  footer .tiger { font-size: 48px; margin-bottom: 12px; }
+  footer h4 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 6px; }
+  footer p { color: var(--muted); font-size: 13px; }
+
+  /* gradient fallbacks per destination */
+  .grad-ubud { background: linear-gradient(135deg, #1a3a1a 0%, #2d5016 100%); }
+  .grad-nusa { background: linear-gradient(135deg, #0a2540 0%, #1a4a6b 100%); }
+  .grad-gili { background: linear-gradient(135deg, #0a3040 0%, #00607a 100%); }
+  .grad-lombok { background: linear-gradient(135deg, #1a2a0a 0%, #3a5a1a 100%); }
+  .grad-uluwatu { background: linear-gradient(135deg, #1a0a0a 0%, #3a1020 100%); }
+  .grad-singapore { background: linear-gradient(135deg, #0a0a2a 0%, #1a1a4a 100%); }
+
+  /* section divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(240,165,0,0.3), transparent);
+    margin: 0;
+  }
+
+  /* ── FLIGHT BLOCK ── */
+  .flight-block {
+    background: var(--dark);
+    padding: 40px 0;
+  }
+  .flight-card {
+    background: linear-gradient(135deg, rgba(0,100,160,0.2), rgba(0,50,100,0.1));
+    border: 1px solid rgba(0,180,216,0.3);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    position: relative;
+    overflow: hidden;
+  }
+  .flight-card::before {
+    content: '✈';
+    position: absolute;
+    right: 32px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 80px;
+    opacity: 0.05;
+    pointer-events: none;
+  }
+  .flight-airline {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--teal); font-weight: 700; margin-bottom: 4px;
+  }
+  .flight-route {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .flight-city { text-align: center; }
+  .flight-iata { font-size: 36px; font-weight: 900; color: var(--text); line-height: 1; }
+  .flight-city-name { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .flight-time { font-size: 20px; font-weight: 700; color: var(--teal); margin-top: 4px; }
+  .flight-arrow {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    flex: 1; min-width: 120px;
+  }
+  .flight-line {
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    border-radius: 1px;
+    position: relative;
+  }
+  .flight-line::after {
+    content: '▶';
+    position: absolute; right: -6px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold); font-size: 10px;
+  }
+  .flight-duration { font-size: 11px; color: var(--muted); }
+  .flight-meta { display: flex; flex-direction: column; gap: 8px; }
+  .flight-chip {
+    background: rgba(0,180,216,0.1);
+    border: 1px solid rgba(0,180,216,0.2);
+    border-radius: 8px; padding: 8px 16px;
+    font-size: 13px; color: var(--text);
+  }
+  .flight-chip span { color: var(--teal); font-weight: 600; margin-right: 6px; }
+
+  /* ── LOS TIGRES SECTION ── */
+  .tigers-section {
+    padding: 60px 0;
+    background: var(--dark);
+  }
+  .tigers-card {
+    background: linear-gradient(135deg, rgba(240,165,0,0.1), rgba(240,120,0,0.05));
+    border: 1px solid rgba(240,165,0,0.25);
+    border-radius: var(--radius);
+    padding: 40px;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .tigers-photo {
+    width: 280px; height: 280px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid rgba(240,165,0,0.3);
+    background: rgba(240,165,0,0.05);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px;
+    position: relative;
+  }
+  .tigers-photo img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .tigers-photo-placeholder {
+    font-size: 56px;
+  }
+  .tigers-photo-text {
+    font-size: 12px; color: var(--muted); text-align: center;
+    padding: 0 16px;
+  }
+  .tigers-info { flex: 1; min-width: 260px; }
+  .tigers-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 900; margin-bottom: 8px;
+    background: linear-gradient(135deg, #f0a500, #ffc94d);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .tigers-subtitle { color: var(--muted); margin-bottom: 24px; font-size: 15px; }
+  .tigers-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .tigers-list li {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px; padding: 12px 16px;
+  }
+  .tiger-emoji { font-size: 24px; }
+  .tiger-name { font-weight: 600; font-size: 15px; }
+  .tiger-role { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<section class="hero" id="top">
+  <div class="hero-badge">🐯 Los Tigres • Julio – Agosto 2026</div>
+  <h1>Indonesia</h1>
+  <h2>& Singapur</h2>
+  <div class="hero-dates">
+    <span>21 Jul</span> ➜ <span>10 Ago 2026</span> · 20 noches · 3 aventureros
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">6</span><span class="stat-label">Destinos</span></div>
+    <div class="stat"><span class="stat-num">20</span><span class="stat-label">Noches</span></div>
+    <div class="stat"><span class="stat-num">3</span><span class="stat-label">Tigres 🐯</span></div>
+    <div class="stat"><span class="stat-num">2</span><span class="stat-label">Países</span></div>
+  </div>
+  <div class="scroll-hint">Explorar</div>
+</section>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">🐯 Tour 2026</div>
+    <a href="#ubud">🌿 Ubud</a>
+    <a href="#nusa">🏝 Nusa Penida</a>
+    <a href="#gili">🏄 Gili T.</a>
+    <a href="#lombok">🏖 Kuta Lombok</a>
+    <a href="#uluwatu">🌊 Uluwatu</a>
+    <a href="#singapore">🇸🇬 Singapur</a>
+    <a href="#mapa">🗺 Mapa</a>
+  </div>
+</nav>
+
+<!-- ── TIMELINE ── -->
+<section class="timeline-section">
+  <div class="container">
+    <div class="section-label">
+      <h3>El Itinerario</h3>
+      <p>20 noches, 6 destinos, aventuras sin fin</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-emoji">🌿</div>
+        <div class="tl-name">Ubud</div>
+        <div class="tl-date">21–25 Jul</div>
+        <div class="tl-nights">4 noches</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-emoji">🦅</div>
+        <div class="tl-name">Nusa Penida</div>
+        <div class="tl-date">25–27 Jul</div>
+        <div class="tl-nights">2 noches</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-emoji">🏖</div>
+        <div class="tl-name">Gili Trawangan</div>
+        <div class="tl-date">27 Jul – 1 Ago</div>
+        <div class="tl-nights">5 noches</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-emoji">🏄</div>
+        <div class="tl-name">Kuta Lombok</div>
+        <div class="tl-date">1–5 Ago</div>
+        <div class="tl-nights">4 noches 🎂</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot pending"></div>
+        <div class="tl-emoji">🌊</div>
+        <div class="tl-name">Uluwatu</div>
+        <div class="tl-date">5–8 Ago</div>
+        <div class="tl-nights pending-badge">Sin confirmar</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot pending"></div>
+        <div class="tl-emoji">🇸🇬</div>
+        <div class="tl-name">Singapur</div>
+        <div class="tl-date">8–10 Ago</div>
+        <div class="tl-nights pending-badge">Sin confirmar</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     DESTINO 1: UBUD
+══════════════════════════════════════ -->
+<section class="dest" id="ubud">
+  <div class="container">
+    <div class="dest-header">
+      <div class="dest-header-left">
+        <div class="dest-tag">🌿 Destino 1 · 21–25 Julio · 4 noches</div>
+        <div class="dest-title">Ubud</div>
+        <div class="dest-subtitle">Bali, Indonesia · El corazón cultural de la isla</div>
+        <div class="dest-meta">
+          <div class="meta-chip"><span class="icon">👥</span><div><div class="val">3 personas</div><div class="lbl">Viajeros</div></div></div>
+          <div class="meta-chip"><span class="icon">🛏</span><div><div class="val">2 habitaciones</div><div class="lbl">Tipo</div></div></div>
+          <div class="meta-chip"><span class="icon">🌡</span><div><div class="val">27–30°C</div><div class="lbl">Temperatura</div></div></div>
+        </div>
+      </div>
+      <div class="dest-hotel-badge">
+        <div class="hotel-badge-title">🏨 Alojamiento Reservado</div>
+        <div class="hotel-badge-name">Nirwa Ubud Karma</div>
+        <div class="hotel-badge-detail">Cerca del centro · Rooftop · Vista arrozales</div>
+        <div class="hotel-badge-price">259 € <small>total · ~86 €/persona</small></div>
+        <div class="hotel-badge-cancel">✓ Cancelación gratis hasta el 14 de julio</div>
+        <a class="hotel-badge-link" href="https://www.booking.com/hotel/id/nirwa-ubud-karma.es.html" target="_blank">Ver en Booking →</a>
+      </div>
+    </div>
+
+    <!-- FOTOS -->
+    <div class="photos-grid">
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=900&h=700&fit=crop" alt="Tegallalang Rice Terraces"
+             onerror="this.parentElement.classList.add('grad-ubud');this.remove()">
+        <div class="ph-label">🌾 Terrazas de Tegallalang</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=500&h=340&fit=crop" alt="Ubud Monkey Forest"
+             onerror="this.parentElement.classList.add('grad-ubud');this.remove();this.parentElement.innerHTML='<div class=\'ph-placeholder\'>🐒</div>'">
+        <div class="ph-label">🐒 Sacred Monkey Forest</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?w=500&h=340&fit=crop" alt="Tirta Empul Temple"
+             onerror="this.parentElement.classList.add('grad-ubud');this.remove()">
+        <div class="ph-label">🛕 Tirta Empul Temple</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1608335715837-1994a535d5c3?w=500&h=340&fit=crop" alt="Bali rice fields sunset"
+             onerror="this.parentElement.classList.add('grad-ubud');this.remove()">
+        <div class="ph-label">🌿 Arrozales al atardecer</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1604999333679-b86d54738315?w=500&h=340&fit=crop" alt="Campuhan Ridge Walk"
+             onerror="this.parentElement.classList.add('grad-ubud');this.remove()">
+        <div class="ph-label">🥾 Campuhan Ridge Walk</div>
+      </div>
+    </div>
+
+    <!-- ACTIVIDADES + INFO -->
+    <div class="content-grid">
+      <div class="card">
+        <div class="card-title"><span class="icon">🗺</span> Qué hacer</div>
+        <ul class="activity-list">
+          <li><span class="bullet">🌾</span><div><strong>Terrazas de Tegallalang</strong><br><span>Las terrazas de arroz más icónicas de Bali. Ideal ir temprano para evitar multitudes.</span></div></li>
+          <li><span class="bullet">🐒</span><div><strong>Sacred Monkey Forest Sanctuary</strong><br><span>Bosque sagrado con más de 700 monos macacos. Entrada aprox. 50.000 IDR.</span></div></li>
+          <li><span class="bullet">🥾</span><div><strong>Campuhan Ridge Walk</strong><br><span>Caminata de 9 km entre colinas verdes y arrozales. Gratuita y al amanecer es espectacular.</span></div></li>
+          <li><span class="bullet">🛕</span><div><strong>Tirta Empul</strong><br><span>Templo de purificación con manantiales sagrados. Ritual de baño en las fuentes.</span></div></li>
+          <li><span class="bullet">💧</span><div><strong>Tegenungan Waterfall</strong><br><span>Cascada impresionante a 15 min de Ubud. Nadar al pie de la caída de agua.</span></div></li>
+          <li><span class="bullet">🏛</span><div><strong>Palacio de Ubud + Mercado</strong><br><span>Centro histórico con Puri Saren Agung. Mercado de artesanía tradicional.</span></div></li>
+          <li><span class="bullet">🧘</span><div><strong>Yoga y meditación</strong><br><span>Ubud es el centro mundial del wellness en Bali. Decenas de estudios y retiros.</span></div></li>
+          <li><span class="bullet">⛵</span><div><strong>Excursión: Pura Ulun Danu Beraten</strong><br><span>Templo en el lago Beratan, Bedugul (~1.5h). Uno de los más fotogénicos de Bali. Salir temprano para evitar la niebla.</span></div></li>
+          <li><span class="bullet">🏰</span><div><strong>Excursión: Tirta Gangga</strong><br><span>Palacio del agua en el este de Bali (~2.5h). Estanques escalonados, jardines y fuentes. Mezclar con las playas de Amed.</span></div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">💡</span> Tips esenciales</div>
+        <ul class="activity-list">
+          <li><span class="bullet">🛵</span><div><strong>Alquilar scooter</strong><br><span>Imprescindible para moverse. ~70.000 IDR/día. Muy fácil de conseguir cerca del hotel.</span></div></li>
+          <li><span class="bullet">👗</span><div><strong>Respeta los templos</strong><br><span>Llevar sarong (tela para la cintura). Muchos los prestan en la entrada.</span></div></li>
+          <li><span class="bullet">💵</span><div><strong>Llevar efectivo</strong><br><span>Muchos lugares no aceptan tarjeta. ATMs disponibles en el centro.</span></div></li>
+          <li><span class="bullet">🌅</span><div><strong>Madrugar vale la pena</strong><br><span>Las terrazas y el Campuhan Ridge son 10x mejores antes de las 8 AM.</span></div></li>
+          <li><span class="bullet">🍜</span><div><strong>Comer local</strong><br><span>Nasi goreng, mie goreng, babi guling. El warungs locales son increíbles y baratos.</span></div></li>
+          <li><span class="bullet">🎭</span><div><strong>Kecak Dance</strong><br><span>Ver el show de danza Kecak al atardecer en Uluwatu o en el Palacio de Ubud.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RESTAURANTE RECOMENDADO -->
+    <div class="restaurant-highlight">
+      <div class="icon">🍽️</div>
+      <div>
+        <div class="title">Restaurante Recomendado en Ubud</div>
+        <div class="desc">Un lugar especial que no se pueden perder durante su estadía en Ubud. Ubicación perfecta en el corazón de la ciudad.</div>
+        <a href="https://maps.app.goo.gl/khrhuxiRQDeDQCU89" target="_blank">📍 Ver en Google Maps →</a>
+      </div>
+    </div>
+
+    <!-- NIGHTLIFE -->
+    <div class="nightlife-card">
+      <div class="card-title"><span class="icon">🌙</span> Vida nocturna en Ubud</div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🍸</div>
+        <div><div class="venue-name">Locavore NXT</div><div class="venue-desc">El mejor restaurante de Bali (Top 50 Asia). Menú degustación con ingredientes 100% locales. Reservar con mucha anticipación.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🎵</div>
+        <div><div class="venue-name">Jazz Café Ubud</div><div class="venue-desc">Live jazz todas las noches. Ambiente relajado, cócteles, la mejor salida nocturna de Ubud.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🍻</div>
+        <div><div class="venue-name">Napi Orti Warung</div><div class="venue-desc">Bar y restaurant con vista a los arrozales. Perfecto para cenar al atardecer con una Bintang.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">☕</div>
+        <div><div class="venue-name">Watercress Ubud</div><div class="venue-desc">El café más famoso de Monkey Forest Road. Desayunos increíbles, smoothies, ambiente chill.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     DESTINO 2: NUSA PENIDA
+══════════════════════════════════════ -->
+<section class="dest" id="nusa" style="background:var(--dark2)">
+  <div class="container">
+    <div class="dest-header">
+      <div class="dest-header-left">
+        <div class="dest-tag teal">🦅 Destino 2 · 25–27 Julio · 2 noches</div>
+        <div class="dest-title">Nusa Penida</div>
+        <div class="dest-subtitle">Bali, Indonesia · Acantilados salvajes y manta rays</div>
+        <div class="dest-meta">
+          <div class="meta-chip"><span class="icon">⛴</span><div><div class="val">Fast boat</div><div class="lbl">Desde Sanur</div></div></div>
+          <div class="meta-chip"><span class="icon">🛵</span><div><div class="val">Scooter</div><div class="lbl">Transporte local</div></div></div>
+          <div class="meta-chip"><span class="icon">🌊</span><div><div class="val">Snorkel/Dive</div><div class="lbl">Must do</div></div></div>
+        </div>
+      </div>
+      <div class="dest-hotel-badge">
+        <div class="hotel-badge-title">🏨 Alojamiento Reservado</div>
+        <div class="hotel-badge-name">Rayes Guest House</div>
+        <div class="hotel-badge-detail">Banjar Nyuh / Ped · Zona práctica para moverse</div>
+        <div class="hotel-badge-price">USD 85 <small>total</small></div>
+        <div class="hotel-badge-cancel">✓ Cancelación gratis hasta el 24 de julio</div>
+        <a class="hotel-badge-link" href="https://www.booking.com/Share-XNpbTs" target="_blank">Ver en Booking →</a>
+      </div>
+    </div>
+
+    <div class="photos-grid">
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1573790387438-4da905039392?w=900&h=700&fit=crop" alt="Kelingking Beach"
+             onerror="this.parentElement.classList.add('grad-nusa');this.remove()">
+        <div class="ph-label">🦕 Kelingking Beach</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1604500693983-1ba4a7ef04c8?w=500&h=340&fit=crop" alt="Nusa Penida cliff coast"
+             onerror="this.parentElement.classList.add('grad-nusa');this.remove()">
+        <div class="ph-label">🏔 Acantilados de Nusa</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1544552866-fef1d68c69b5?w=500&h=340&fit=crop" alt="Manta ray underwater"
+             onerror="this.parentElement.classList.add('grad-nusa');this.remove()">
+        <div class="ph-label">🦈 Manta Point</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1570133435540-864b240db84c?w=500&h=340&fit=crop" alt="Crystal Bay Nusa Penida"
+             onerror="this.parentElement.classList.add('grad-nusa');this.remove()">
+        <div class="ph-label">💎 Crystal Bay</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1606761262895-1e5a8440166b?w=500&h=340&fit=crop" alt="Nusa Penida waterfall"
+             onerror="this.parentElement.classList.add('grad-nusa');this.remove()">
+        <div class="ph-label">💧 Cascada Peguyangan</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="card">
+        <div class="card-title"><span class="icon">🗺</span> Qué hacer</div>
+        <ul class="activity-list">
+          <li><span class="bullet">🦕</span><div><strong>Kelingking Beach</strong><br><span>El mirador más icónico de Indonesia. Acantilado en forma de dinosaurio. Ir al amanecer.</span></div></li>
+          <li><span class="bullet">💎</span><div><strong>Diamond & Atuh Beach</strong><br><span>Costa este de la isla. Playas entre pilares de piedra caliza. Las más impresionantes.</span></div></li>
+          <li><span class="bullet">🦈</span><div><strong>Manta Point</strong><br><span>Snorkel o buceo con rayas manta gigantes (hasta 4m de envergadura). Imperdible.</span></div></li>
+          <li><span class="bullet">🐠</span><div><strong>Crystal Bay</strong><br><span>La mejor bahía para snorkel. Aguas cristalinas, corales, peces tropicales y tortugas.</span></div></li>
+          <li><span class="bullet">🏊</span><div><strong>Gamat Bay</strong><br><span>Bahía más tranquila y secreta. Ideal para snorkel sin multitudes.</span></div></li>
+          <li><span class="bullet">🛕</span><div><strong>Goa Giri Putri Temple</strong><br><span>Templo hindú dentro de una cueva de caliza. Experiencia única y mística.</span></div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">💡</span> Tips esenciales</div>
+        <ul class="activity-list">
+          <li><span class="bullet">⛴</span><div><strong>Fast boat desde Sanur</strong><br><span>30-45 min de travesía. Comprar ticket con anticipación (~250.000 IDR). Llegada a Ped o Toyapakeh.</span></div></li>
+          <li><span class="bullet">🛵</span><div><strong>Alquilar moto en la isla</strong><br><span>Las rutas son empinadas. Chequear los frenos antes. Con conductor ~500.000 IDR/día.</span></div></li>
+          <li><span class="bullet">☀</span><div><strong>Protector solar obligatorio</strong><br><span>El sol es muy fuerte. Llevar también snorkel propio para ahorrar.</span></div></li>
+          <li><span class="bullet">🕐</span><div><strong>Organizar tours temprano</strong><br><span>Muchos sitios se llenan. Contratar un tour de isla completo en el alojamiento.</span></div></li>
+          <li><span class="bullet">🍃</span><div><strong>Llevar suficiente agua</strong><br><span>Las caminatas a las playas son largas y bajo el sol. Hidratarse bien.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     DESTINO 3: GILI TRAWANGAN
+══════════════════════════════════════ -->
+<section class="dest" id="gili">
+  <div class="container">
+    <div class="dest-header">
+      <div class="dest-header-left">
+        <div class="dest-tag green">🏄 Destino 3 · 27 Jul – 1 Ago · 5 noches</div>
+        <div class="dest-title">Gili Trawangan</div>
+        <div class="dest-subtitle">Lombok, Indonesia · La Ibiza de Indonesia</div>
+        <div class="dest-meta">
+          <div class="meta-chip"><span class="icon">🐢</span><div><div class="val">Tortugas</div><div class="lbl">Turtle Point</div></div></div>
+          <div class="meta-chip"><span class="icon">🚲</span><div><div class="val">Sin autos</div><div class="lbl">Solo bici y andando</div></div></div>
+          <div class="meta-chip"><span class="icon">🎉</span><div><div class="val">Fiesta</div><div class="lbl">Cada noche</div></div></div>
+        </div>
+      </div>
+      <div class="dest-hotel-badge">
+        <div class="hotel-badge-title">🏨 Alojamiento Reservado ⭐ 9.5</div>
+        <div class="hotel-badge-name">Jali Resort</div>
+        <div class="hotel-badge-detail">Doble vista piscina · Desayuno incluido · Rating "Excepcional"</div>
+        <div class="hotel-badge-price">USD 334 <small>total · 5 noches</small></div>
+        <div class="hotel-badge-cancel">✓ Cancelación gratis hasta el 22 de julio</div>
+        <a class="hotel-badge-link" href="https://www.booking.com/Share-WeXeyQ" target="_blank">Ver en Booking →</a>
+      </div>
+    </div>
+
+    <div class="photos-grid">
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1559827291-72ee739d0d9a?w=900&h=700&fit=crop" alt="Gili Trawangan beach"
+             onerror="this.parentElement.classList.add('grad-gili');this.remove()">
+        <div class="ph-label">🏖 Playa de Gili T.</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=500&h=340&fit=crop" alt="Snorkeling turtles"
+             onerror="this.parentElement.classList.add('grad-gili');this.remove()">
+        <div class="ph-label">🐢 Snorkel con tortugas</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?w=500&h=340&fit=crop" alt="Beach sunset"
+             onerror="this.parentElement.classList.add('grad-gili');this.remove()">
+        <div class="ph-label">🌅 Sunset en la playa</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1511171908176-ee9b2db9af05?w=500&h=340&fit=crop" alt="Gili beach bar beachfront"
+             onerror="this.parentElement.classList.add('grad-gili');this.remove()">
+        <div class="ph-label">🍹 Beach bars</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1542443605-fcefd6550d4a?w=500&h=340&fit=crop" alt="Manta ray white and black underwater"
+             onerror="this.parentElement.classList.add('grad-gili');this.remove()">
+        <div class="ph-label">🤿 Diving</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="card">
+        <div class="card-title"><span class="icon">🗺</span> Qué hacer</div>
+        <ul class="activity-list">
+          <li><span class="bullet">🐢</span><div><strong>Snorkel con tortugas</strong><br><span>Turtle Point al noreste de la isla. Directamente desde la playa, sin bote. Imprescindible.</span></div></li>
+          <li><span class="bullet">🤿</span><div><strong>Buceo</strong><br><span>Gili tiene aguas cristalinas y arrecifes increíbles. Cursos para principiantes disponibles.</span></div></li>
+          <li><span class="bullet">🚲</span><div><strong>Dar la vuelta a la isla en bici</strong><br><span>No hay autos. 3 km de circunferencia. Dar una vuelta completa en bici al atardecer.</span></div></li>
+          <li><span class="bullet">🌅</span><div><strong>Sunset desde el oeste</strong><br><span>El lado oeste tiene los mejores atardeceres. Acomodarse en algún beach bar.</span></div></li>
+          <li><span class="bullet">🛶</span><div><strong>Glass bottom boat</strong><br><span>Tour en bote de fondo de vidrio para ver corales y vida marina sin mojarse.</span></div></li>
+          <li><span class="bullet">🏊</span><div><strong>Nadar en Jali Resort</strong><br><span>La piscina de Jali con vista al mar es perfecta para los días de descanso.</span></div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">💡</span> Tips esenciales</div>
+        <ul class="activity-list">
+          <li><span class="bullet">⛴</span><div><strong>Cómo llegar</strong><br><span>Fast boat desde Nusa Penida via Padang Bai o Lombok. También desde Amed.</span></div></li>
+          <li><span class="bullet">💵</span><div><strong>Solo efectivo</strong><br><span>La isla tiene pocos ATMs y a veces sin billetes. Llevar suficiente rupia.</span></div></li>
+          <li><span class="bullet">🌊</span><div><strong>Resaca en la costa norte</strong><br><span>El lado este es más tranquilo para nadar. La costa norte puede tener corrientes.</span></div></li>
+          <li><span class="bullet">🌙</span><div><strong>La fiesta gira por la isla</strong><br><span>Cada bar tiene su noche fuerte. Preguntar al llegar cuál es el plan de esa noche.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- NIGHTLIFE - GILI T. -->
+    <div class="nightlife-card">
+      <div class="card-title"><span class="icon">🎉</span> La Fiesta de Gili Trawangan</div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🎶</div>
+        <div><div class="venue-name">Mad Monkey</div><div class="venue-desc">El epicentro de la fiesta. Fiestas temáticas cada noche, ambiente internacional, el lugar donde se arma todo.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🏖</div>
+        <div><div class="venue-name">Sand Bar</div><div class="venue-desc">Fiesta en la arena. House, electrónica y comercial. Bailar descalzos frente al mar con cócteles tropicales.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🔥</div>
+        <div><div class="venue-name">Jiggy Bar – Boat Party</div><div class="venue-desc">La legendaria Jiggy Boat Party. DJs, fire dancers, bebidas y el mar de fondo. La experiencia única de Gili.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🎸</div>
+        <div><div class="venue-name">Sama Sama Reggae Bar</div><div class="venue-desc">Live music todas las noches, ambiente relajado y muy buen ambiente. Clásico de la isla.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🍺</div>
+        <div><div class="venue-name">Blue Marlin Dive Bar</div><div class="venue-desc">Uno de los más clásicos de Gili. Happy hour épico, late-night dancing. El más antiguo y conocido.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🎤</div>
+        <div><div class="venue-name">Pub Crawl</div><div class="venue-desc">Sale desde The Irish Bar (Tir na nÓg) los martes, jueves y domingos a las 7 PM. Recorre todos los bares.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     DESTINO 4: KUTA LOMBOK
+══════════════════════════════════════ -->
+<section class="dest" id="lombok" style="background:var(--dark2)">
+  <div class="container">
+    <div class="dest-header">
+      <div class="dest-header-left">
+        <div class="dest-tag">🎂 Destino 4 · 1–5 Agosto · 4 noches · CUMPLEAÑOS</div>
+        <div class="dest-title">Kuta Lombok</div>
+        <div class="dest-subtitle">Lombok, Indonesia · Surf, playas vírgenes y el cumple del año</div>
+        <div class="dest-meta">
+          <div class="meta-chip"><span class="icon">🎂</span><div><div class="val">3 de Agosto</div><div class="lbl">¡Cumpleaños! 🐯</div></div></div>
+          <div class="meta-chip"><span class="icon">🏄</span><div><div class="val">Surf</div><div class="lbl">Gerupuk Bay</div></div></div>
+          <div class="meta-chip"><span class="icon">🏖</span><div><div class="val">Tanjung Ann</div><div class="lbl">Mejor playa</div></div></div>
+        </div>
+      </div>
+      <div class="dest-hotel-badge">
+        <div class="hotel-badge-title">🏨 Alojamiento Reservado</div>
+        <div class="hotel-badge-name">Pulau Indah Lombok</div>
+        <div class="hotel-badge-detail">Kuta Lombok · 2 hab. · Piscina · Sefirot Studios</div>
+        <div class="hotel-badge-price">USD 396 <small>total · 4 noches</small></div>
+        <div class="hotel-badge-cancel">✓ Cancelación gratis hasta el 28 de julio</div>
+        <a class="hotel-badge-link" href="https://www.booking.com/Share-Dovg8Ok" target="_blank">Ver en Booking →</a>
+      </div>
+    </div>
+
+    <div class="photos-grid">
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1604999333679-b86d54738315?w=900&h=700&fit=crop" alt="Tanjung Ann Beach Lombok"
+             onerror="this.parentElement.classList.add('grad-lombok');this.remove()">
+        <div class="ph-label">🏖 Tanjung Ann Beach</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1455729552865-3658a5d39692?w=500&h=340&fit=crop" alt="Surfer on wave"
+             onerror="this.parentElement.classList.add('grad-lombok');this.remove()">
+        <div class="ph-label">🏄 Surf en Gerupuk</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1604500943879-80a4da030905?w=500&h=340&fit=crop" alt="Lombok coast turquoise water"
+             onerror="this.parentElement.classList.add('grad-lombok');this.remove()">
+        <div class="ph-label">🌊 Aguas turquesas</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1559628233-100c798642d4?w=500&h=340&fit=crop" alt="Selong Belanak beach Lombok"
+             onerror="this.parentElement.classList.add('grad-lombok');this.remove()">
+        <div class="ph-label">🌅 Selong Belanak</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1549880338-65ddcdfd017b?w=500&h=340&fit=crop" alt="Mawun Beach"
+             onerror="this.parentElement.classList.add('grad-lombok');this.remove()">
+        <div class="ph-label">🏝 Mawun Beach</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="card">
+        <div class="card-title"><span class="icon">🗺</span> Qué hacer</div>
+        <ul class="activity-list">
+          <li><span class="bullet">🏖</span><div><strong>Tanjung Ann</strong><br><span>La playa más hermosa de Lombok. Arena blanca con textura de arroz. Impresionante.</span></div></li>
+          <li><span class="bullet">🏄</span><div><strong>Surf en Gerupuk Bay</strong><br><span>A 15 min de Kuta. El hub del surf de Lombok. Clases para principiantes disponibles.</span></div></li>
+          <li><span class="bullet">🌊</span><div><strong>Selong Belanak</strong><br><span>Playa con olas perfectas para aprender surf. Sillas, restaurantes, sombra. La más completa.</span></div></li>
+          <li><span class="bullet">🏝</span><div><strong>Mawun Beach</strong><br><span>Playa secreta y paradisíaca. Menos surfistas y más tranquila. Perfecta para descansar.</span></div></li>
+          <li><span class="bullet">🛵</span><div><strong>Ruta en moto por la costa</strong><br><span>Alquilar motos y explorar las playas del sur. El paisaje es espectacular.</span></div></li>
+          <li><span class="bullet">🎂</span><div><strong>Cumpleaños el 3 de Agosto</strong><br><span>¡Celebrar a lo grande! Sunset en Tanjung Ann + cena especial en Kuta town. 🐯🍻</span></div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">💡</span> Tips esenciales</div>
+        <ul class="activity-list">
+          <li><span class="bullet">⛴</span><div><strong>Cómo llegar desde Gili</strong><br><span>Fast boat a Bangsal o Senggigi, luego taxi/transfer a Kuta (~1.5-2h). Coordinar con el hotel.</span></div></li>
+          <li><span class="bullet">🛵</span><div><strong>Moto es esencial</strong><br><span>Para explorar las playas cercanas. Las rutas son más fáciles que en Nusa Penida.</span></div></li>
+          <li><span class="bullet">💈</span><div><strong>Kuta town</strong><br><span>El pueblo tiene buenos restaurantes, cafés, bares y tiendas de surf. Ambiente muy chill.</span></div></li>
+          <li><span class="bullet">🌊</span><div><strong>Olas de julio-agosto</strong><br><span>La mejor época del año para el surf. Vientos del sur crean olas consistentes.</span></div></li>
+          <li><span class="bullet">🎨</span><div><strong>Taller de platería Sasak</strong><br><span>Lombok es conocido por sus artesanos de plata. Hacer un taller y crear su propia joya.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="nightlife-card">
+      <div class="card-title"><span class="icon">🌙</span> Vida nocturna en Kuta Lombok</div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🍻</div>
+        <div><div class="venue-name">Surfers Bar Kuta</div><div class="venue-desc">El bar de referencia de los surfistas. Música en vivo, ambiente relajado, buenas cervezas. Ideal para el cumple.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🌅</div>
+        <div><div class="venue-name">Batu Bolong Beach Bar</div><div class="venue-desc">Atardecer con cocktails y pies en la arena. La vista al mar hace todo perfecto.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🍽</div>
+        <div><div class="venue-name">Warung-warung locales</div><div class="venue-desc">La cena de cumpleaños puede ser en alguno de los warung locales del centro: comida increíble y muy barata.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     DESTINO 5: ULUWATU
+══════════════════════════════════════ -->
+<section class="dest" id="uluwatu">
+  <div class="container">
+    <div class="dest-header">
+      <div class="dest-header-left">
+        <div class="dest-tag pending-tag">🌊 Destino 5 · 5–8 Agosto · 3 noches · SIN CONFIRMAR</div>
+        <div class="dest-title">Uluwatu</div>
+        <div class="dest-subtitle">Bali, Indonesia · Acantilados, surf de clase mundial y beach clubs</div>
+        <div class="dest-meta">
+          <div class="meta-chip"><span class="icon">🏄</span><div><div class="val">Surf World Class</div><div class="lbl">Padang Padang</div></div></div>
+          <div class="meta-chip"><span class="icon">🌅</span><div><div class="val">Beach Clubs</div><div class="lbl">Savaya · Single Fin</div></div></div>
+          <div class="meta-chip"><span class="icon">🛕</span><div><div class="val">Templo Cliff</div><div class="lbl">Pura Luhur</div></div></div>
+        </div>
+      </div>
+      <div class="hotel-pending">
+        <div class="hotel-pending-icon">🔍</div>
+        <div class="hotel-pending-text">Alojamiento<br><strong>pendiente de reserva</strong></div>
+      </div>
+    </div>
+
+    <div class="photos-grid">
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?w=900&h=700&fit=crop" alt="Uluwatu temple cliff"
+             onerror="this.parentElement.classList.add('grad-uluwatu');this.remove()">
+        <div class="ph-label">🛕 Templo Uluwatu</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=500&h=340&fit=crop" alt="Uluwatu surf"
+             onerror="this.parentElement.classList.add('grad-uluwatu');this.remove()">
+        <div class="ph-label">🏄 Suluban surf</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1520535119843-cd60086cbfaa?w=500&h=340&fit=crop" alt="Aerial Uluwatu surf beach"
+             onerror="this.parentElement.classList.add('grad-uluwatu');this.remove()">
+        <div class="ph-label">🌊 Olas de clase mundial</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1637576307101-4e244595ed66?w=500&h=340&fit=crop" alt="Savaya beach club Uluwatu aerial"
+             onerror="this.parentElement.classList.add('grad-uluwatu');this.remove()">
+        <div class="ph-label">🎉 Savaya Beach Club</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1596178065887-1198b6148b2b?w=500&h=340&fit=crop" alt="Kecak dance"
+             onerror="this.parentElement.classList.add('grad-uluwatu');this.remove()">
+        <div class="ph-label">🎭 Kecak Dance</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="card">
+        <div class="card-title"><span class="icon">🗺</span> Qué hacer</div>
+        <ul class="activity-list">
+          <li><span class="bullet">🛕</span><div><strong>Pura Luhur Uluwatu</strong><br><span>Templo a 70m sobre el océano. Impresionante. Quedarse para el show de Kecak al atardecer (150.000 IDR).</span></div></li>
+          <li><span class="bullet">🏄</span><div><strong>Surf en Padang Padang</strong><br><span>Olas de fama mundial. Mejor para intermedios/avanzados. Principiantes: Dreamland Beach.</span></div></li>
+          <li><span class="bullet">🌊</span><div><strong>Suluban & Bingin Beach</strong><br><span>Las playas más espectaculares de Uluwatu. Rodeadas de acantilados. Increíbles para fotos.</span></div></li>
+          <li><span class="bullet">🎭</span><div><strong>Kecak Fire Dance</strong><br><span>Show tradicional balinés al atardecer. Con el telón del océano es mágico. Reservar con anticipación.</span></div></li>
+          <li><span class="bullet">🏊</span><div><strong>Sundays Beach Club</strong><br><span>La única playa accesible de Uluwatu. Piscina, restaurante, snorkel. Entrada 200.000 IDR.</span></div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">💡</span> Tips esenciales</div>
+        <ul class="activity-list">
+          <li><span class="bullet">🛵</span><div><strong>Scooter o taxi</strong><br><span>Las playas están bastante separadas. Alquilar moto o usar Grab para moverse.</span></div></li>
+          <li><span class="bullet">🐒</span><div><strong>Cuidado con los monos</strong><br><span>En el templo hay monos curiosos. No mostrar comida ni objetos brillantes.</span></div></li>
+          <li><span class="bullet">🌊</span><div><strong>Mar y corrientes</strong><br><span>Algunas playas tienen corrientes fuertes. Respetar las señales y nadar con precaución.</span></div></li>
+          <li><span class="bullet">🚖</span><div><strong>Grab es confiable</strong><br><span>Usar Grab para los transfers. Los taxis locales sin medidor pueden cobrar de más.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="nightlife-card">
+      <div class="card-title"><span class="icon">🎉</span> Nightlife de Uluwatu</div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🎵</div>
+        <div><div class="venue-name">Savaya Beach Club</div><div class="venue-desc">El club más famoso de Bali. DJs internacionales, vistas al océano desde el acantilado, fiesta hasta el amanecer. El lugar donde hay que ir.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🌅</div>
+        <div><div class="venue-name">Single Fin</div><div class="venue-desc">El bar del acantilado. Vista panorámica al océano, música relajada y ambiente perfecto para el sunset. Imperdible el domingo.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🕺</div>
+        <div><div class="venue-name">Hatch Uluwatu</div><div class="venue-desc">Estilo hippie, juegos, pool table, DJs cada noche. Afrobeats lunes, live music martes, deep house miércoles, R&B jueves.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🍸</div>
+        <div><div class="venue-name">El Kabron</div><div class="venue-desc">Restaurant-bar español en el acantilado. Sangría, tapas y el mejor sunset de Uluwatu. Reservar mesa.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── VUELO DPS → SIN ── -->
+<section class="flight-block">
+  <div class="container">
+    <div class="section-label" style="margin-bottom:28px">
+      <h3 style="font-size:clamp(20px,3vw,30px)">✈️ Vuelo Bali → Singapur</h3>
+      <p>El cierre de Indonesia — el comienzo de la ciudad del futuro</p>
+    </div>
+    <div class="flight-card">
+      <div>
+        <div class="flight-airline">✈ Jetstar Airways · JQ 86</div>
+        <div class="flight-route">
+          <div class="flight-city">
+            <div class="flight-iata">DPS</div>
+            <div class="flight-city-name">Denpasar · Bali</div>
+            <div class="flight-time">15:05</div>
+          </div>
+          <div class="flight-arrow">
+            <div class="flight-line"></div>
+            <div class="flight-duration">2h 55m</div>
+          </div>
+          <div class="flight-city">
+            <div class="flight-iata">SIN</div>
+            <div class="flight-city-name">Changi · Singapur</div>
+            <div class="flight-time">18:00</div>
+          </div>
+        </div>
+      </div>
+      <div class="flight-meta">
+        <div class="flight-chip"><span>📅</span> Sábado 8 de agosto, 2026</div>
+        <div class="flight-chip"><span>⏱</span> Duración: 2h 55 min</div>
+        <div class="flight-chip"><span>🐯</span> 3 pasajeros · Los Tigres</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════
+     DESTINO 6: SINGAPUR
+══════════════════════════════════════ -->
+<section class="dest" id="singapore" style="background:var(--dark2)">
+  <div class="container">
+    <div class="dest-header">
+      <div class="dest-header-left">
+        <div class="dest-tag pending-tag">🇸🇬 Destino 6 · 8–10 Agosto · 2 noches · SIN CONFIRMAR</div>
+        <div class="dest-title">Singapur</div>
+        <div class="dest-subtitle">El cierre perfecto del tour · Ciudad del futuro</div>
+        <div class="dest-meta">
+          <div class="meta-chip"><span class="icon">🏙</span><div><div class="val">Skyline</div><div class="lbl">Marina Bay</div></div></div>
+          <div class="meta-chip"><span class="icon">🌿</span><div><div class="val">Gardens</div><div class="lbl">by the Bay</div></div></div>
+          <div class="meta-chip"><span class="icon">🍜</span><div><div class="val">Hawker food</div><div class="lbl">Imperdible</div></div></div>
+        </div>
+      </div>
+      <div class="hotel-pending">
+        <div class="hotel-pending-icon">🔍</div>
+        <div class="hotel-pending-text">Alojamiento<br><strong>pendiente de reserva</strong></div>
+      </div>
+    </div>
+
+    <div class="photos-grid">
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=900&h=700&fit=crop" alt="Marina Bay Sands Singapore"
+             onerror="this.parentElement.classList.add('grad-singapore');this.remove()">
+        <div class="ph-label">🏙 Marina Bay Sands</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1508964942454-1a56651d54ac?w=500&h=340&fit=crop" alt="Singapore skyline"
+             onerror="this.parentElement.classList.add('grad-singapore');this.remove()">
+        <div class="ph-label">🌃 Skyline nocturno</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1517570123306-d58896657b2c?w=500&h=340&fit=crop" alt="Gardens by the Bay Singapore"
+             onerror="this.parentElement.classList.add('grad-singapore');this.remove()">
+        <div class="ph-label">🌿 Gardens by the Bay</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1565967511849-76a60a516170?w=500&h=340&fit=crop" alt="Hawker center Singapore"
+             onerror="this.parentElement.classList.add('grad-singapore');this.remove()">
+        <div class="ph-label">🍜 Hawker food</div>
+      </div>
+      <div class="ph">
+        <img src="https://images.unsplash.com/photo-1499359875449-10bbeb21501e?w=500&h=340&fit=crop" alt="Singapore Gardens by the Bay night"
+             onerror="this.parentElement.classList.add('grad-singapore');this.remove()">
+        <div class="ph-label">🏖 Sentosa Island</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="card">
+        <div class="card-title"><span class="icon">🗺</span> Qué hacer</div>
+        <ul class="activity-list">
+          <li><span class="bullet">🌿</span><div><strong>Gardens by the Bay</strong><br><span>Los Supertrees y el Cloud Forest. Show de luces nocturno gratuito a las 7:45 PM y 8:45 PM. Espectacular.</span></div></li>
+          <li><span class="bullet">🏙</span><div><strong>Marina Bay Sands Skypark</strong><br><span>La piscina infinita en el techo más famosa del mundo. Acceso para huéspedes o pagar la entrada al observatorio.</span></div></li>
+          <li><span class="bullet">🦁</span><div><strong>Merlion Park</strong><br><span>El símbolo de Singapur con la mejor vista del skyline. De noche es aún más impresionante.</span></div></li>
+          <li><span class="bullet">🍢</span><div><strong>Lau Pa Sat – Satay Street</strong><br><span>A partir de las 7 PM la calle cierra al tráfico y se llena de puestos de satay a las brasas. La experiencia local más auténtica.</span></div></li>
+          <li><span class="bullet">🌙</span><div><strong>Night Safari</strong><br><span>El único parque nocturno del mundo. Safaris en tram con tigres, elefantes y leopardos. Abre de 6:30 PM a medianoche.</span></div></li>
+          <li><span class="bullet">🏖</span><div><strong>Sentosa Island</strong><br><span>Beach bars estilo Ibiza, Universal Studios, playas. Tanjong Beach Club tiene las mejores fiestas.</span></div></li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">💡</span> Tips esenciales</div>
+        <ul class="activity-list">
+          <li><span class="bullet">✈</span><div><strong>Cómo llegar</strong><br><span>Vuelo directo Bali → Singapur (~2.5h). Changi Airport es uno de los mejores del mundo.</span></div></li>
+          <li><span class="bullet">🚇</span><div><strong>MRT es excelente</strong><br><span>El metro cubre toda la ciudad. Eficiente, puntual y muy barato. Usar EZ-Link card.</span></div></li>
+          <li><span class="bullet">💵</span><div><strong>Moneda</strong><br><span>Dólar de Singapur (SGD). 1 SGD ≈ 0.75 USD. Más caro que Indonesia pero manejable.</span></div></li>
+          <li><span class="bullet">🌡</span><div><strong>Calor y humedad</strong><br><span>Muy húmedo. Casi todos los lugares tienen A/C. Llevar ropa ligera.</span></div></li>
+          <li><span class="bullet">🍜</span><div><strong>Hawker Centers</strong><br><span>Los mercados de comida son una joya. Maxwell, Tiong Bahru y Lau Pa Sat son los mejores.</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="nightlife-card">
+      <div class="card-title"><span class="icon">🌃</span> Nightlife de Singapur</div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🌊</div>
+        <div><div class="venue-name">Tanjong Beach Club – Sentosa</div><div class="venue-desc">El mejor beach club de Singapur. Fiestas los fines de semana con DJs internacionales, piscina y cócteles frente al mar.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🍺</div>
+        <div><div class="venue-name">Clarke Quay</div><div class="venue-desc">El barrio de bares y clubs más famoso de Singapur. Sobre el río, decenas de opciones. Hay para todos los gustos.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🍻</div>
+        <div><div class="venue-name">LeVeL33</div><div class="venue-desc">La cervecería urbana más alta del mundo en el piso 33. Vistas a Marina Bay, craft beers y ambiente chic.</div></div>
+      </div>
+      <div class="nightlife-venue">
+        <div class="venue-icon">🌿</div>
+        <div><div class="venue-name">Supertree Grove (Gratis)</div><div class="venue-desc">Sentarse en el parque bajo los Supertrees iluminados a las 7:45 PM. Gratuito y mágico. El cierre perfecto del viaje.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── MAPA ── -->
+<section class="map-section" id="mapa">
+  <div class="container">
+    <div class="section-label">
+      <h3>🗺 La Ruta Completa</h3>
+      <p>De Ubud a Singapur · 20 noches de aventura</p>
+    </div>
+    <div id="map"></div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="tiger">🐯</div>
+  <h4>Los Tigres • Indonesia & Singapur 2026</h4>
+  <p>21 de julio – 10 de agosto · 3 aventureros · 6 destinos</p>
+  <p style="margin-top:8px;font-size:12px;">Los tigres no duermen, los tigres reservan… y los tigres también viajan 🐯✈️🏝</p>
+</footer>
+
+<!-- ── LEAFLET MAP ── -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // Map init
+  const map = L.map('map', {
+    center: [-3.5, 113],
+    zoom: 5,
+    zoomControl: true
+  });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    maxZoom: 18
+  }).addTo(map);
+
+  const destinations = [
+    { name: 'Ubud 🌿', coords: [-8.5069, 115.2625], dates: '21–25 Jul', hotel: 'Nirwa Ubud Karma', color: '#f0a500', nights: 4 },
+    { name: 'Nusa Penida 🦅', coords: [-8.7275, 115.5444], dates: '25–27 Jul', hotel: 'Rayes Guest House', color: '#00b4d8', nights: 2 },
+    { name: 'Gili Trawangan 🏖', coords: [-8.3499, 116.0341], dates: '27 Jul – 1 Ago', hotel: 'Jali Resort', color: '#3dd68c', nights: 5 },
+    { name: 'Kuta Lombok 🎂', coords: [-8.8924, 116.2705], dates: '1–5 Ago', hotel: 'Pulau Indah Lombok', color: '#f0a500', nights: 4 },
+    { name: 'Uluwatu 🌊', coords: [-8.8291, 115.0849], dates: '5–8 Ago', hotel: 'Por confirmar', color: '#8b949e', nights: 3 },
+    { name: 'Singapur 🇸🇬', coords: [1.3521, 103.8198], dates: '8–10 Ago', hotel: 'Por confirmar', color: '#c084fc', nights: 2 },
+  ];
+
+  const routeCoords = destinations.map(d => d.coords);
+
+  // Draw route line
+  L.polyline(routeCoords, {
+    color: '#f0a500',
+    weight: 2.5,
+    opacity: 0.7,
+    dashArray: '8, 6'
+  }).addTo(map);
+
+  destinations.forEach((dest, i) => {
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="
+        background:${dest.color};
+        color:${dest.color === '#8b949e' ? '#fff' : '#0d1117'};
+        width:32px;height:32px;border-radius:50%;
+        display:flex;align-items:center;justify-content:center;
+        font-size:13px;font-weight:800;
+        border:2px solid rgba(255,255,255,0.3);
+        box-shadow:0 2px 12px rgba(0,0,0,0.5);
+        font-family:Inter,sans-serif;
+      ">${i + 1}</div>`,
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
+    });
+
+    L.marker(dest.coords, { icon })
+      .addTo(map)
+      .bindPopup(`
+        <div style="font-family:Inter,sans-serif;min-width:160px;">
+          <div style="font-size:15px;font-weight:700;margin-bottom:4px;">${dest.name}</div>
+          <div style="font-size:12px;color:#666;margin-bottom:4px;">📅 ${dest.dates} · ${dest.nights} noches</div>
+          <div style="font-size:12px;color:#444;">🏨 ${dest.hotel}</div>
+        </div>
+      `);
+  });
+
+  // nav active on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a[href^="#"]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.getAttribute('id');
+        navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
